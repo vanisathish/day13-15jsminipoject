@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+
+    /*mini project 1 */
+    body {
+  font-family: Arial, sans-serif;
+  padding: 20px;
+}
+
+.controls {
+  margin-bottom: 20px;
+}
+
+.product-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 15px;
+}
+
+.product {
+  border: 1px solid #ccc;
+  padding: 15px;
+  cursor: pointer;
+}
+
+.product:hover {
+  background-color: #f5f5f5;
+}
+
+/* Modal */
+.modal {
+  display: none;
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.6);
+}
+
+.modal-content {
+  background: #fff;
+  padding: 20px;
+  width: 300px;
+  margin: 10% auto;
+}
+
+.close {
+  float: right;
+  cursor: pointer;
+  font-size: 20px;
+}
+
+/*mini project 2 */
+.search-box {
+  margin: 20px 0;
+}
+
+input {
+  padding: 10px;
+  width: 250px;
+  font-size: 16px;
+}
+
+button {
+  padding: 10px 20px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.movie-result {
+  margin-top: 30px;
+}
+
+.movie-card {
+  display: inline-block;
+  border: 1px solid #ccc;
+  padding: 20px;
+  max-width: 400px;
+}
+
+.movie-card img {
+  width: 200px;
+  margin-bottom: 15px;
+}
+
+/*mini project 3 */
+.search-box {
+  margin: 20px 0;
+}
+
+input {
+  padding: 10px;
+  width: 220px;
+  font-size: 16px;
+}
+
+button {
+  padding: 10px 20px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.weather-card {
+  display: inline-block;
+  background: white;
+  padding: 20px;
+  margin-top: 30px;
+  border-radius: 8px;
+  width: 280px;
+}
+
+.weather-card img {
+  width: 80px;
+}
+/*mini project 4*/
+
+form {
+  margin-bottom: 20px;
+}
+
+input, button {
+  padding: 8px;
+  margin-right: 5px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  border: 1px solid #ccc;
+  padding: 10px;
+  text-align: center;
+}
+
+button.delete {
+  background-color: red;
+  color: white;
+  cursor: pointer;
+}
+
+/*mini project 5 */
+.crypto-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+  margin-top: 30px;
+}
+
+.crypto-card {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.crypto-card h3 {
+  margin-bottom: 10px;
+}
+
+.price {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.green {
+  color: green;
+}
+
+.red {
+  color: red;
+}
+
+/*mini project 6 */
+input, select {
+  padding: 10px;
+  width: 250px;
+  margin: 10px;
+}
+
+.country-card {
+  margin-top: 30px;
+  background: white;
+  padding: 20px;
+  display: inline-block;
+  border-radius: 8px;
+  width: 300px;
+}
+
+.country-card img {
+  width: 150px;
+  margin-bottom: 15px;
+}
+
+    </style>
+
+</head>
+<body>
+
+
+    <h1>Mini Project 1 : E-Commerce Product Catalog
+Description: Displays a list of products fetched from a JSON file and allows filtering and sorting.
+Requirements:
+1. Fetch and display product data (name, price, category) from products.json.
+2. Implement price filtering (e.g., show products below $500).
+3. Add sorting functionality (e.g., sort by price low to high).
+4️. Display product details when a user clicks on a product.</h1>
+
+<h1>Product Catalog</h1>
+
+<div class="controls">
+  <button onclick="filterByPrice()">Below $500</button>
+
+  <select onchange="sortProducts(this.value)">
+    <option value="">Sort By</option>
+    <option value="low">Price: Low to High</option>
+    <option value="high">Price: High to Low</option>
+  </select>
+</div>
+
+<div id="productList" class="product-list"></div>
+
+<!-- Product Details Modal -->
+<div id="modal" class="modal">
+  <div class="modal-content">
+    <span onclick="closeModal()" class="close">&times;</span>
+    <h2 id="detailName"></h2>
+    <p id="detailCategory"></p>
+    <p id="detailPrice"></p>
+    <p id="detailDescription"></p>
+  </div>
+</div>
+
+<script>
+  let products = [];
+let displayedProducts = [];
+
+fetch("products.json")
+  .then(res => res.json())
+  .then(data => {
+    products = data;
+    displayedProducts = [...products];
+    displayProducts(displayedProducts);
+  });
+
+function displayProducts(list) {
+  const container = document.getElementById("productList");
+  container.innerHTML = "";
+
+  list.forEach(product => {
+    const div = document.createElement("div");
+    div.className = "product";
+    div.innerHTML = `
+      <h3>${product.name}</h3>
+      <p>Category: ${product.category}</p>
+      <p>Price: $${product.price}</p>
+    `;
+    div.onclick = () => showDetails(product);
+    container.appendChild(div);
+  });
+}
+
+function filterByPrice() {
+  displayedProducts = products.filter(p => p.price < 500);
+  displayProducts(displayedProducts);
+}
+
+function sortProducts(order) {
+  if (order === "low") {
+    displayedProducts.sort((a, b) => a.price - b.price);
+  } else if (order === "high") {
+    displayedProducts.sort((a, b) => b.price - a.price);
+  }
+  displayProducts(displayedProducts);
+}
+
+function showDetails(product) {
+  document.getElementById("detailName").innerText = product.name;
+  document.getElementById("detailCategory").innerText = "Category: " + product.category;
+  document.getElementById("detailPrice").innerText = "Price: $" + product.price;
+  document.getElementById("detailDescription").innerText = product.description;
+
+  document.getElementById("modal").style.display = "block";
+}
+
+function closeModal() {
+  document.getElementById("modal").style.display = "none";
+}
+
+</script><hr>
+
+<h2>Mini Project : 2 Movie Search App (Fetch API + Async/Await)
+Fetches movie details from an API based on user input.
+Requirements:
+1. User enters a movie title.
+2. Fetch movie details (title, year, plot, poster) from an API.
+3. Display the movie information dynamically.</h2>
+
+ <h1>Movie Search</h1>
+
+  <div class="search-box">
+    <input type="text" id="movieInput" placeholder="Enter movie title">
+    <button onclick="searchMovie()">Search</button>
+  </div>
+
+  <div id="movieResult" class="movie-result"></div>
+
+<script>
+const API_KEY1 = "YOUR_API_KEY";
+
+async function searchMovie() {
+  const title = document.getElementById("movieInput").value;
+  const resultDiv = document.getElementById("movieResult");
+
+  if (!title) {
+    resultDiv.innerHTML = "<p>Please enter a movie title</p>";
+    return;
+  }
+
+  resultDiv.innerHTML = "<p>Loading...</p>";
+
+  try {
+    const response = await fetch(
+      `https://www.omdbapi.com/?t=${title}&apikey=${API_KEY}`
+    );
+
+    const data = await response.json();
+
+    if (data.Response === "False") {
+      resultDiv.innerHTML = `<p>${data.Error}</p>`;
+      return;
+    }
+
+    resultDiv.innerHTML = `
+      <div class="movie-card">
+        <img src="${data.Poster}" alt="Movie Poster">
+        <h2>${data.Title}</h2>
+        <p><strong>Year:</strong> ${data.Year}</p>
+        <p><strong>Plot:</strong> ${data.Plot}</p>
+      </div>
+    `;
+  } catch (error) {
+    resultDiv.innerHTML = "<p>Error fetching data</p>";
+  }
+}
+
+</script>
+
+<h1>Mini project 3: Weather App</h1>
+<div class="search-box">
+    <input type="text" id="cityInput" placeholder="Enter city name">
+    <button onclick="getWeather()">Search</button>
+  </div>
+
+  <div id="weatherResult" class="weather-result"></div>
+
+  <script>
+const API_KEY = "YOUR_API_KEY";
+
+async function getWeather() {
+  const city = document.getElementById("cityInput").value;
+  const resultDiv = document.getElementById("weatherResult");
+
+  if (!city) {
+    resultDiv.innerHTML = "<p>Please enter a city name</p>";
+    return;
+  }
+
+  resultDiv.innerHTML = "<p>Loading...</p>";
+
+  try {
+    const response = await fetch(
+      `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${API_KEY}`
+    );
+
+    const data = await response.json();
+
+    if (data.cod !== 200) {
+      resultDiv.innerHTML = `<p>${data.message}</p>`;
+      return;
+    }
+
+    resultDiv.innerHTML = `
+      <div class="weather-card">
+        <h2>${data.name}</h2>
+        <img src="https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png">
+        <p><strong>Temperature:</strong> ${data.main.temp} °C</p>
+        <p><strong>Weather:</strong> ${data.weather[0].description}</p>
+        <p><strong>Humidity:</strong> ${data.main.humidity}%</p>
+        <p><strong>Wind:</strong> ${data.wind.speed} m/s</p>
+      </div>
+    `;
+  } catch (error) {
+    resultDiv.innerHTML = "<p>Error fetching weather data</p>";
+  }
+}
+
+  </script><hr>
+
+  <h1>Mini project 4: Employee Management System
+Description: A simple web app to fetch, display, add, and delete employees stored in a JSON file.
+Requirements:
+1. Fetch and display employee details from employees.json.
+2. Allow users to add a new employee and update the JSON file.
+3. Implement a delete button to remove an employee from the list.
+4️. Use fetch() to retrieve and update the employee list dynamically</h1>
+
+<h1>Employee Management System</h1>
+
+<form id="employeeForm">
+  <input type="text" id="name" placeholder="Employee Name" required>
+  <input type="text" id="role" placeholder="Role" required>
+  <input type="number" id="salary" placeholder="Salary" required>
+  <button type="submit">Add Employee</button>
+</form>
+
+<table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Role</th>
+      <th>Salary</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody id="employeeTable"></tbody>
+</table>
+
+<script>
+let employees = [];
+
+fetch("employees.json")
+  .then(res => res.json())
+  .then(data => {
+    employees = data;
+    displayEmployees();
+  });
+
+const tableBody = document.getElementById("employeeTable");
+const form = document.getElementById("employeeForm");
+
+function displayEmployees() {
+  tableBody.innerHTML = "";
+
+  employees.forEach((emp, index) => {
+    const row = document.createElement("tr");
+
+    row.innerHTML = `
+      <td>${emp.name}</td>
+      <td>${emp.role}</td>
+      <td>$${emp.salary}</td>
+      <td><button class="delete" onclick="deleteEmployee(${index})">Delete</button></td>
+    `;
+
+    tableBody.appendChild(row);
+  });
+}
+
+form.addEventListener("submit", function (e) {
+  e.preventDefault();
+
+  const name = document.getElementById("name").value;
+  const role = document.getElementById("role").value;
+  const salary = document.getElementById("salary").value;
+
+  const newEmployee = {
+    id: Date.now(),
+    name,
+    role,
+    salary
+  };
+
+  employees.push(newEmployee);
+  displayEmployees();
+  form.reset();
+});
+
+function deleteEmployee(index) {
+  employees.splice(index, 1);
+  displayEmployees();
+}
+
+</script><hr>
+
+
+<h1>Mini Project 5: Crypto Tracker
+Description: A dashboard that displays live cryptocurrency prices using JSON data from an API.
+Features:
+1. Fetch top 10 cryptocurrencies from an API (e.g., CoinGecko).
+2. Display name, symbol, current price, and 24h change.
+3. Auto-refresh every 60 seconds using setInterval().
+4. Style using basic CSS for cards and status (green/red for price change).</h1>
+
+<h1> Crypto Tracker</h1>
+<p>Live prices (auto refresh every 60s)</p>
+
+<div id="cryptoContainer" class="crypto-container"></div>
+
+<script>
+const API_URL =
+  "https://api.coingecko.com/api/v3/coins/markets" +
+  "?vs_currency=usd&order=market_cap_desc&per_page=10&page=1&sparkline=false";
+
+const container = document.getElementById("cryptoContainer");
+
+async function fetchCrypto() {
+  try {
+    const response = await fetch(API_URL);
+    const data = await response.json();
+    displayCrypto(data);
+  } catch (error) {
+    container.innerHTML = "<p>Error fetching crypto data</p>";
+  }
+}
+
+function displayCrypto(coins) {
+  container.innerHTML = "";
+
+  coins.forEach(coin => {
+    const change = coin.price_change_percentage_24h;
+    const changeClass = change >= 0 ? "green" : "red";
+
+    const card = document.createElement("div");
+    card.className = "crypto-card";
+
+    card.innerHTML = `
+      <h3>${coin.name} (${coin.symbol.toUpperCase()})</h3>
+      <p class="price">$${coin.current_price.toLocaleString()}</p>
+      <p class="${changeClass}">
+        24h Change: ${change.toFixed(2)}%
+      </p>
+    `;
+
+    container.appendChild(card);
+  });
+}
+
+// Initial load
+fetchCrypto();
+
+// Auto refresh every 60 seconds
+setInterval(fetchCrypto, 60000);
+
+</script><hr>
+
+<h1>Mini Project 6: Country Explorer
+Description: Displays information about countries (name, capital, population, flag) based on user selection using JSON data.
+Features:
+1. Fetch country data from https://restcountries.com/v3.1/all.
+2. Populate a dropdown with country names.
+3. On selection, display:
+ Flag
+ Capital
+ Region
+ Population
+4. Add a search bar to filter countries by name.</h1>
+
+<h1> Country Explorer</h1>
+
+<input
+  type="text"
+  id="searchInput"
+  placeholder="Search country..."
+  onkeyup="filterCountries()"
+/>
+
+<select id="countrySelect" onchange="showCountryDetails()">
+  <option value="">Select a country</option>
+</select>
+
+<div id="countryDetails" class="country-card"></div>
+
+<script>
+  let countries = [];
+
+const select = document.getElementById("countrySelect");
+const detailsDiv = document.getElementById("countryDetails");
+
+async function fetchCountries() {
+  try {
+    const response = await fetch("https://restcountries.com/v3.1/all");
+    countries = await response.json();
+    populateDropdown(countries);
+  } catch (error) {
+    console.error("Error fetching countries:", error);
+  }
+}
+
+function populateDropdown(data) {
+  select.innerHTML = `<option value="">Select a country</option>`;
+
+  data
+    .sort((a, b) => a.name.common.localeCompare(b.name.common))
+    .forEach(country => {
+      const option = document.createElement("option");
+      option.value = country.name.common;
+      option.textContent = country.name.common;
+      select.appendChild(option);
+    });
+}
+
+function showCountryDetails() {
+  const selected = select.value;
+  if (!selected) {
+    detailsDiv.innerHTML = "";
+    return;
+  }
+
+  const country = countries.find(c => c.name.common === selected);
+
+  detailsDiv.innerHTML = `
+    <img src="${country.flags.png}" alt="Flag">
+    <h2>${country.name.common}</h2>
+    <p><strong>Capital:</strong> ${country.capital ? country.capital[0] : "N/A"}</p>
+    <p><strong>Region:</strong> ${country.region}</p>
+    <p><strong>Population:</strong> ${country.population.toLocaleString()}</p>
+  `;
+}
+
+function filterCountries() {
+  const search = document.getElementById("searchInput").value.toLowerCase();
+  const filtered = countries.filter(country =>
+    country.name.common.toLowerCase().includes(search)
+  );
+  populateDropdown(filtered);
+}
+
+// Initial API call
+fetchCountries();
+
+</script>
+
+</body>
+</html>
